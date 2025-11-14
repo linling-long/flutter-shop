@@ -48,7 +48,9 @@ class _HomeViewState extends State<HomeView> {
       ), // 分类组件
       SliverToBoxAdapter(child: SizedBox(height: 10)),
 
-      SliverToBoxAdapter(child: HmSuggestion()), // 分类组件
+      SliverToBoxAdapter(
+        child: HmSuggestion(specialRecommendResult: _specialRecommendResult),
+      ), // 分类组件
       // SliverGrid SliverList只能纵向排列
       SliverToBoxAdapter(child: SizedBox(height: 10)),
       // ListView
@@ -70,12 +72,26 @@ class _HomeViewState extends State<HomeView> {
     ];
   }
 
+  // 特惠推荐
+  SpecialRecommendResult _specialRecommendResult = SpecialRecommendResult(
+    id: "",
+    title: "",
+    subTypes: [],
+  );
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     _getBannderList();
     _getCategoryList();
+    _getProductList();
+  }
+
+  // 获取特惠推荐列表
+  void _getProductList() async {
+    _specialRecommendResult = await getProductListAPI();
+    setState(() {});
   }
 
   // 获取轮播图列表
