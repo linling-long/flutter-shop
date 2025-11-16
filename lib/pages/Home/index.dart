@@ -98,10 +98,29 @@ class _HomeViewState extends State<HomeView> {
   // 推荐列表
   List<GoodDetailItem> _recommendList = [];
 
+  // 页码
+  int _page = 1;
+  bool _isLoading = false; // 当前正在加载状态
+  bool _hasMore = true; // 是否还有下一页
   // 获取推荐列表
   void _getRecommendList() async {
-    _recommendList = await getRecommendListAPI({"limit": 8});
+    // 当已经有请求正在加载 或者已经没有下一页了 就放弃请求
+    if (_isLoading || !_hasMore) {
+      return;
+    }
+
+    _isLoading = true; // 占住位置
+    int requestLimit = _page * 8;
+    _recommendList = await getRecommendListAPI({"limit": requestLimit});
+    _isLoading = false; // 松开位置
     setState(() {});
+    // 我要10条 你给10条 说明我要的你都给了 接着认为还有下一页
+    // 我要10条 你给9条
+    if (_recommendList.length < requestLimit) {
+      _hasMore = false;
+      return;
+    }
+    _page++; // _page +=1;
   }
 
   // 获取热榜推荐列表
@@ -126,6 +145,19 @@ class _HomeViewState extends State<HomeView> {
     _getInVogueList();
     _getOneStopList();
     _getRecommendList();
+    _registerEvent();
+  }
+
+  // 监听滚动到底部的事件
+  void _registerEvent() {
+    _controller.addListener(() {
+      if (_controller.position.pixels >=
+          (_controller.position.maxScrollExtent - 50)) {
+        // print("到底啦");
+        // 加载下一页数据
+        _getRecommendList();
+      }
+    });
   }
 
   // 获取特惠推荐列表
@@ -146,8 +178,12 @@ class _HomeViewState extends State<HomeView> {
     setState(() {});
   }
 
+  final ScrollController _controller = ScrollController();
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(slivers: _getScrollChildern()); // sliver家族的内容
+    return CustomScrollView(
+      controller: _controller, // 绑定控制器
+      slivers: _getScrollChildern(),
+    ); // sliver家族的内容
   }
 }
