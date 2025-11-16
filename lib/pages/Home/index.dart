@@ -5,6 +5,7 @@ import 'package:hm_shop/components/Home/HmHot.dart';
 import 'package:hm_shop/components/Home/HmMoreList.dart';
 import 'package:hm_shop/components/Home/HmSlider.dart';
 import 'package:hm_shop/components/Home/HmSuggestion.dart';
+import 'package:hm_shop/utils/ToastUtils.dart';
 import 'package:hm_shop/viewmodels/home.dart';
 
 class HomeView extends StatefulWidget {
@@ -103,7 +104,34 @@ class _HomeViewState extends State<HomeView> {
   bool _isLoading = false; // 当前正在加载状态
   bool _hasMore = true; // 是否还有下一页
   // 获取推荐列表
-  void _getRecommendList() async {
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _registerEvent();
+    Future.microtask(() {
+      _paddingTop = 100;
+      setState(() {});
+      _key.currentState?.show();
+    });
+  }
+  // initState > build => 下拉刷新组件 => 才可以操作它
+  // Future.micoTask
+
+  // 监听滚动到底部的事件
+  void _registerEvent() {
+    _controller.addListener(() {
+      if (_controller.position.pixels >=
+          (_controller.position.maxScrollExtent - 50)) {
+        // print("到底啦");
+        // 加载下一页数据
+        _getRecommendList();
+      }
+    });
+  }
+
+  Future<void> _getRecommendList() async {
     // 当已经有请求正在加载 或者已经没有下一页了 就放弃请求
     if (_isLoading || !_hasMore) {
       return;
@@ -124,66 +152,66 @@ class _HomeViewState extends State<HomeView> {
   }
 
   // 获取热榜推荐列表
-  void _getInVogueList() async {
+  Future<void> _getInVogueList() async {
     _inVogueResult = await getInVogueListAPI();
-    setState(() {});
   }
 
   // 获取一站式推荐列表
-  void _getOneStopList() async {
+  Future<void> _getOneStopList() async {
     _oneStopResult = await getOneStopListAPI();
-    setState(() {});
-  }
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    _getBannderList();
-    _getCategoryList();
-    _getProductList();
-    _getInVogueList();
-    _getOneStopList();
-    _getRecommendList();
-    _registerEvent();
-  }
-
-  // 监听滚动到底部的事件
-  void _registerEvent() {
-    _controller.addListener(() {
-      if (_controller.position.pixels >=
-          (_controller.position.maxScrollExtent - 50)) {
-        // print("到底啦");
-        // 加载下一页数据
-        _getRecommendList();
-      }
-    });
   }
 
   // 获取特惠推荐列表
-  void _getProductList() async {
+  Future<void> _getProductList() async {
     _specialRecommendResult = await getProductListAPI();
-    setState(() {});
   }
 
   // 获取轮播图列表
-  void _getBannderList() async {
+  Future<void> _getBannderList() async {
     _bannerList = await getBannerListAPI();
-    setState(() {});
   }
 
   // 获取分类列表
-  void _getCategoryList() async {
+  Future<void> _getCategoryList() async {
     _categoryList = await getCategoryListAPI();
+  }
+
+  Future<void> _onRefresh() async {
+    _page = 1;
+    _isLoading = false;
+    _hasMore = true;
+    await _getBannderList();
+    await _getCategoryList();
+    await _getProductList();
+    await _getInVogueList();
+    await _getOneStopList();
+    await _getRecommendList();
+    // 数据获取成功 刷新成功了
+    ToastUtils.showToast(context, "刷新成功");
+    _paddingTop = 0;
     setState(() {});
   }
 
   final ScrollController _controller = ScrollController();
+
+  // GlobalKey是一个方法可以创建一个key绑定到Widget部件上 可以操作Widget部件
+  final GlobalKey<RefreshIndicatorState> _key =
+      GlobalKey<RefreshIndicatorState>();
+  double _paddingTop = 0;
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      controller: _controller, // 绑定控制器
-      slivers: _getScrollChildern(),
+    return RefreshIndicator(
+      key: _key,
+      onRefresh: _onRefresh,
+      child: AnimatedContainer(
+        padding: EdgeInsets.only(top: _paddingTop),
+        duration: Duration(milliseconds: 300),
+        child: CustomScrollView(
+          controller: _controller, // 绑定控制器
+          slivers: _getScrollChildern(),
+        ),
+      ),
     ); // sliver家族的内容
   }
 }
+// 动画组件
