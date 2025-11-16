@@ -72,7 +72,7 @@ class _HomeViewState extends State<HomeView> {
         ),
       ),
       SliverToBoxAdapter(child: SizedBox(height: 10)),
-      HmMoreList(), // 无限滚动列表
+      HmMoreList(recommendList: _recommendList), // 无限滚动列表
     ];
   }
 
@@ -95,6 +95,14 @@ class _HomeViewState extends State<HomeView> {
     title: "",
     subTypes: [],
   );
+  // 推荐列表
+  List<GoodDetailItem> _recommendList = [];
+
+  // 获取推荐列表
+  void _getRecommendList() async {
+    _recommendList = await getRecommendListAPI({"limit": 8});
+    setState(() {});
+  }
 
   // 获取热榜推荐列表
   void _getInVogueList() async {
@@ -117,6 +125,7 @@ class _HomeViewState extends State<HomeView> {
     _getProductList();
     _getInVogueList();
     _getOneStopList();
+    _getRecommendList();
   }
 
   // 获取特惠推荐列表
