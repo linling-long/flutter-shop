@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hm_shop/api/user.dart';
 import 'package:hm_shop/utils/ToastUtils.dart';
 
 class LoginPage extends StatefulWidget {
@@ -66,6 +68,23 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  _login() async {
+    // 调用登录接口
+    try {
+      final res = await loginAPI({
+        "account": _phoneController.text,
+        "password": _codeController.text,
+      });
+      print(res); // 用户信息
+      ToastUtils.showToast(context, "登录成功");
+      Navigator.pop(context); // 返回上个页面
+    } catch (e) {
+      ToastUtils.showToast(context, (e as DioException).message);
+    }
+    // 此时一定登录成功
+    // http状态吗 2xx 业务状态吗 业务执行成功 1
+  }
+
   // 登录按钮Widget
   Widget _buildLoginButton() {
     return SizedBox(
@@ -78,6 +97,7 @@ class _LoginPageState extends State<LoginPage> {
             // 进行勾选框的判断
             if (_isChecked) {
               // 校验通过
+              _login();
             } else {
               // 提示请勾选用户协议
               ToastUtils.showToast(context, "请勾选用户协议");
