@@ -87,11 +87,9 @@ class _MainPageState extends State<MainPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       // SafeArea避开安全区组件
-      body: SafeArea(
-        child: IndexedStack(
-          index: _currentIndex,
-          children: _getChildren(), // 放置几个组件
-        ),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _getChildren(), // 放置几个组件
       ),
       bottomNavigationBar: BottomNavigationBar(
         showUnselectedLabels: true,
