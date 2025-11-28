@@ -4,7 +4,7 @@ import 'package:hm_shop/viewmodels/home.dart';
 class HmSuggestion extends StatefulWidget {
   final SpecialRecommendResult specialRecommendResult;
   HmSuggestion({Key? key, required this.specialRecommendResult})
-    : super(key: key);
+      : super(key: key);
 
   @override
   _HmSuggestionState createState() => _HmSuggestionState();
@@ -127,7 +127,7 @@ class _HmSuggestionState extends State<HmSuggestion> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Row(
-                    spacing: 10,
+                    // spacing: 10,
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: _getChildrenList(),
                   ),
